@@ -1,0 +1,329 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DARK CASE — The Last Signal</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Oswald:wght@400;500;600&display=swap');
+:root{--bg:#090b10;--panel:#111720;--panel2:#171f2a;--line:#293441;--text:#e8edf2;--muted:#8794a3;--red:#c84e50;--gold:#c6a66b;--green:#72a98b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope,Arial,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer}
+.top{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 4vw;background:#0b0e14;position:sticky;top:0;z-index:10}
+.logo{font:600 23px Oswald;letter-spacing:4px}.logo span{color:var(--red)}
+.top small{color:var(--muted);letter-spacing:2px;font-size:10px}
+.status{font-size:11px;color:var(--green);letter-spacing:1px}
+.layout{max-width:1500px;margin:auto;padding:24px;display:grid;grid-template-columns:220px minmax(0,1fr) 290px;gap:18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.side{padding:18px;height:max-content;position:sticky;top:84px}
+.eyebrow{font-size:10px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+.navbtn{display:flex;width:100%;border:0;background:transparent;color:#9ba7b4;padding:12px 10px;text-align:left;border-radius:5px;margin:3px 0;font-size:12px;align-items:center;gap:10px}
+.navbtn:hover,.navbtn.active{background:#202b37;color:white}
+.navbtn.active{border-left:2px solid var(--red)}
+.case-title{font:500 25px Oswald;letter-spacing:1px;margin:0 0 7px}
+.muted{color:var(--muted);font-size:12px;line-height:1.7}
+.progress{height:4px;background:#29313c;border-radius:4px;margin:12px 0}.progress div{height:100%;background:var(--red);width:0%;transition:.3s}
+.main{min-width:0}
+.header{display:flex;justify-content:space-between;align-items:flex-end;margin:4px 0 16px}
+h1{font:500 clamp(26px,4vw,40px) Oswald;margin:0;letter-spacing:1px}
+.scene{position:relative;background:#101721;border:1px solid #394552;border-radius:8px;overflow:hidden;min-height:410px}
+.scene svg{display:block;width:100%;height:auto;min-height:410px}
+.scene-label{position:absolute;top:15px;left:16px;background:#080b10c9;border:1px solid #46515e;padding:9px 13px;font:13px Oswald;letter-spacing:2px}
+.scene-caption{position:absolute;bottom:0;left:0;right:0;padding:42px 18px 17px;background:linear-gradient(transparent,#080b10eF);font-size:12px;color:#d0d7df;pointer-events:none}
+.hotspot{position:absolute;border:1px solid #d5b77b;background:#d5b77b22;border-radius:50%;width:32px;height:32px;color:#fff;display:grid;place-items:center;box-shadow:0 0 22px #d5b77b66;transition:.2s}
+.hotspot:hover{transform:scale(1.2);background:#d5b77b66}
+.scene-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.action{border:1px solid var(--line);background:#151d27;color:#dce3eb;border-radius:5px;padding:10px 13px;font-size:11px}
+.action:hover{border-color:var(--gold);color:white}
+.action.primary{background:#843b40;border-color:#a94d50}
+.section{margin-top:18px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.section-head h3{font:17px Oswald;letter-spacing:1px;margin:0}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.person{background:var(--panel);border:1px solid var(--line);border-radius:7px;overflow:hidden;cursor:pointer;transition:.2s}
+.person:hover{transform:translateY(-3px);border-color:#b89a68}
+.portrait{height:180px;background:linear-gradient(145deg,#293544,#111820);overflow:hidden}
+.portrait svg{width:100%;height:100%}
+.person-info{padding:11px}.person-info b{font-size:12px}.person-info small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.right{display:flex;flex-direction:column;gap:14px}
+.box{padding:16px}
+.box h3{font:17px Oswald;letter-spacing:1px;margin:0 0 12px}
+.clue{padding:10px 0;border-bottom:1px solid #27313c;display:flex;gap:10px;align-items:flex-start}
+.clue:last-child{border:0}
+.clue-icon{width:30px;height:30px;background:#252c35;display:grid;place-items:center;border-radius:4px}
+.clue b{font-size:11px}.clue small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.tag{font-size:9px;color:var(--gold);border:1px solid #64553c;padding:3px 6px;border-radius:3px}
+.modal-bg{position:fixed;inset:0;background:#000b;z-index:30;display:none;align-items:center;justify-content:center;padding:18px}
+.modal-bg.show{display:flex}
+.modal{width:min(760px,100%);max-height:90vh;overflow:auto;background:#111923;border:1px solid #46515d;border-radius:9px;padding:24px;box-shadow:0 25px 90px #000}
+.modal h2{font:26px Oswald;margin:0 0 12px}
+.modal p{font-size:13px;line-height:1.8;color:#bac4ce}
+.modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.dialogue{padding:13px;background:#1b2632;border-left:2px solid var(--gold);margin:10px 0;font-size:12px;line-height:1.7}
+.board{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.board-item{padding:12px;background:#19222c;border:1px solid #394553;border-radius:5px;font-size:11px}
+.board-item.selected{border-color:var(--gold);background:#2a2b27}
+input,select{background:#0c1219;color:white;border:1px solid var(--line);padding:10px;border-radius:4px}
+.footer{padding:25px;text-align:center;color:#536170;font-size:10px;letter-spacing:2px}
+@media(max-width:1050px){.layout{grid-template-columns:180px minmax(0,1fr)}.right{grid-column:2;display:grid;grid-template-columns:1fr 1fr}.side{grid-row:1 / span 2}}
+@media(max-width:700px){.layout{display:flex;flex-direction:column;padding:12px}.side{position:static}.right{display:grid;grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}.scene,.scene svg{min-height:280px}.portrait{height:145px}.top{padding:0 14px}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="logo">DARK<span>.</span>CASE</div>
+ <small>INVESTIGATION DIVISION / 07</small>
+ <div class="status">● CASE ACTIVE</div>
+</header>
+
+<div class="layout">
+ <aside class="panel side">
+  <div class="eyebrow">Дело № 0047</div>
+  <h2 class="case-title">ПОСЛЕДНИЙ СИГНАЛ</h2>
+  <p class="muted">Загородный комплекс «Нортвей». Человек исчез. Все присутствовавшие что-то скрывают.</p>
+  <div class="progress"><div id="progress"></div></div>
+  <p class="muted" id="progressText">Расследование: 0%</p>
+  <div class="eyebrow" style="margin-top:25px">РАЗДЕЛЫ</div>
+  <button class="navbtn active" data-tab="scene">◈　Место происшествия</button>
+  <button class="navbtn" data-tab="people">♙　Подозреваемые</button>
+  <button class="navbtn" data-tab="clues">⌕　Улики</button>
+  <button class="navbtn" data-tab="board">⌘　Доска расследования</button>
+  <button class="navbtn" data-tab="journal">▤　Журнал дела</button>
+  <div class="eyebrow" style="margin-top:25px">ЛОКАЦИИ</div>
+  <button class="navbtn location active" data-location="office">01　Кабинет</button>
+  <button class="navbtn location" data-location="hall">02　Главный холл</button>
+  <button class="navbtn location" data-location="basement">03　Подвал</button>
+  <p class="muted" style="margin-top:25px">DARK CASE / STORY BUILD 1.0</p>
+ </aside>
+
+ <main class="main">
+  <div class="header">
+   <div><div class="eyebrow" id="chapter">ГЛАВА I / МЕСТО ПРОИСШЕСТВИЯ</div><h1 id="locationTitle">КАБИНЕТ ДИРЕКТОРА</h1></div>
+   <span class="tag" id="timeTag">23:47 / НОЧЬ</span>
+  </div>
+  <div class="scene" id="scene"></div>
+  <div class="scene-actions">
+   <button class="action primary" onclick="inspectAll()">Осмотреть локацию</button>
+   <button class="action" onclick="showTab('clues')">Открыть улики</button>
+   <button class="action" onclick="showTab('board')">Доска расследования</button>
+  </div>
+  <section class="section" id="content">
+   <div class="section-head"><h3>ЛИЦА ДЕЛА</h3><span class="tag">6 ПЕРСОН</span></div>
+   <div class="cards" id="peopleCards"></div>
+  </section>
+ </main>
+
+ <aside class="right">
+  <div class="panel box">
+   <h3>ПОСЛЕДНИЕ НАХОДКИ</h3>
+   <div id="recent"><p class="muted">Улик пока нет. Осмотрите место происшествия.</p></div>
+  </div>
+  <div class="panel box">
+   <h3>ОПЕРАТИВНАЯ СВОДКА</h3>
+   <div class="clue"><div class="clue-icon">◷</div><div><b>Время исчезновения</b><small>Между 23:10 и 23:50</small></div></div>
+   <div class="clue"><div class="clue-icon">⌖</div><div><b>Последнее место</b><small>Кабинет директора</small></div></div>
+   <div class="clue"><div class="clue-icon">♧</div><div><b>Свидетели</b><small>6 человек в здании</small></div></div>
+   <div class="clue"><div class="clue-icon">!</div><div><b>Статус</b><small id="statusText">Активное расследование</small></div></div>
+  </div>
+  <div class="panel box">
+   <h3>УПРАВЛЕНИЕ ДЕЛОМ</h3>
+   <button class="action" style="width:100%;margin-bottom:7px" onclick="saveGame()">Сохранить расследование</button>
+   <button class="action" style="width:100%;margin-bottom:7px" onclick="exportSave()">Экспорт сохранения</button>
+   <button class="action" style="width:100%;margin-bottom:7px" onclick="resetGame()">Начать заново</button>
+   <p class="muted">Прогресс автоматически сохраняется в браузере.</p>
+  </div>
+ </aside>
+</div>
+<div class="footer">DARK CASE — THE LAST SIGNAL / AN INTERACTIVE DETECTIVE EXPERIENCE</div>
+
+<div class="modal-bg" id="modal" onclick="if(event.target===this)closeModal()">
+ <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const state={location:'office',tab:'scene',clues:[],talked:[],journal:[],selected:[],solved:false};
+
+const people=[
+{id:'morgan',name:'Эдвард Морган',role:'Директор комплекса',age:52,desc:'Сдержанный руководитель с безупречной репутацией. Последним видел пропавшего.',secret:'Он утверждает, что покинул кабинет до полуночи. Однако его часы остановились раньше.',hair:'#b8b2a5',skin:'#d3a17d',coat:'#283541',eyes:'#333b45',hairStyle:1},
+{id:'elena',name:'Елена Восс',role:'Главный врач',age:38,desc:'Специалист по нейропсихологии. Знает больше о состоянии пропавшего, чем говорит.',secret:'В медицинском журнале отсутствует одна страница. Она утверждает, что это ошибка.',hair:'#6b3829',skin:'#e1b18f',coat:'#e1ded5',eyes:'#597d83',hairStyle:2},
+{id:'victor',name:'Виктор Рейн',role:'Инженер',age:44,desc:'Отвечал за систему безопасности и электроснабжение здания.',secret:'Камеры отключились вручную. Доступ к панели был только у него и директора.',hair:'#34383b',skin:'#c38f70',coat:'#394b53',eyes:'#7c9291',hairStyle:3},
+{id:'iris',name:'Айрис Кейн',role:'Архивариус',age:29,desc:'Работает с закрытыми документами. Ведёт себя тихо, но замечает детали.',secret:'В ночь исчезновения она была в архиве, хотя журнал доступа этого не подтверждает.',hair:'#c7a27a',skin:'#e4b99c',coat:'#56455b',eyes:'#647d96',hairStyle:4},
+{id:'noah',name:'Ноа Блейк',role:'Охранник',age:34,desc:'Дежурил у входа. Говорит, что никто не покидал комплекс.',secret:'В журнале охраны есть исправленная запись о госте без имени.',hair:'#292d31',skin:'#b77f63',coat:'#202b38',eyes:'#6e8a91',hairStyle:5},
+{id:'claire',name:'Клэр Уинтер',role:'Журналист',age:31,desc:'Приехала взять интервью. Утверждает, что не знакома с исчезнувшим.',secret:'В её диктофоне обнаружена запись разговора, сделанная до официального приезда.',hair:'#a77b58',skin:'#edc5a5',coat:'#704b43',eyes:'#758b70',hairStyle:6}
+];
+
+const clueData=[
+{id:'glass',name:'Разбитый стакан',place:'office',icon:'◈',desc:'На ковре лежат осколки. На одном из них заметен след тёмной жидкости. Стакан разбился не от падения со стола — характер повреждений указывает на удар сбоку.',hint:'Кто-то мог резко встать или оттолкнуть предмет.'},
+{id:'watch',name:'Остановившиеся часы',place:'office',icon:'◷',desc:'Настенные часы остановились на 23:17. Механизм исправен, но батарея извлечена.',hint:'Время остановки могло быть выставлено намеренно.'},
+{id:'letter',name:'Обгоревшее письмо',place:'office',icon:'✉',desc:'На бумаге сохранилась часть фразы: «...если архив откроют, все узнают правду». Подпись уничтожена.',hint:'Письмо связано с архивом и прошлым комплекса.'},
+{id:'keycard',name:'Карта доступа',place:'hall',icon:'▤',desc:'Карта лежит возле стойки регистрации. На поверхности свежая царапина, а в системе зафиксировано использование после полуночи.',hint:'Карта могла переходить из рук в руки.'},
+{id:'footprint',name:'Следы у двери',place:'hall',icon:'⌁',desc:'На влажном полу видны следы обуви. Они ведут к служебному коридору, но не возвращаются обратно.',hint:'Кто-то воспользовался дождём, чтобы скрыть следы.'},
+{id:'recorder',name:'Диктофон',place:'basement',icon:'♫',desc:'Старый диктофон лежит за электрощитом. В памяти сохранился короткий фрагмент разговора.',hint:'В записи слышно: «Свет должен погаснуть ровно в одиннадцать семнадцать».'},
+{id:'photo',name:'Старая фотография',place:'basement',icon:'▧',desc:'На снимке шестеро сотрудников комплекса. Один человек вырезан из фотографии.',hint:'Все шестеро подозреваемых могли быть знакомы задолго до этой ночи.'},
+{id:'fuse',name:'Перегоревший предохранитель',place:'basement',icon:'ϟ',desc:'Предохранитель повреждён механически. Это не обычная перегрузка сети.',hint:'Отключение камер было подготовлено заранее.'}
+];
+
+const locations={
+office:{title:'КАБИНЕТ ДИРЕКТОРА',chapter:'ГЛАВА I / МЕСТО ПРОИСШЕСТВИЯ',time:'23:47 / НОЧЬ',caption:'Кабинет застыл в холодном свете настольной лампы. За окном бушует шторм.',hotspots:[['glass',58,62],['watch',75,23],['letter',36,69]]},
+hall:{title:'ГЛАВНЫЙ ХОЛЛ',chapter:'ГЛАВА II / СЛЕДЫ В ЗДАНИИ',time:'00:12 / ПОСЛЕ ПОЛУНОЧИ',caption:'Пустой холл. Лампы мерцают, а дождь стучит по высоким окнам.',hotspots:[['keycard',51,66],['footprint',75,78]]},
+basement:{title:'ТЕХНИЧЕСКИЙ ПОДВАЛ',chapter:'ГЛАВА III / ЗАПИСЬ ИЗ ТЕМНОТЫ',time:'00:38 / ПОДВАЛ',caption:'Гул генератора заполняет тесное помещение. Здесь явно кто-то был недавно.',hotspots:[['recorder',42,70],['photo',68,46],['fuse',81,67]]}
+};
+
+function portrait(p){
+let hair=p.hair;
+let shape=p.hairStyle===1?'M72 82 Q70 24 120 20 Q174 17 171 83 L157 63 Q130 50 91 69 L81 103Z':
+p.hairStyle===2?'M69 90 Q60 18 122 18 Q185 20 178 112 L165 155 L150 91 Q118 55 88 96 L79 150Z':
+p.hairStyle===3?'M75 74 Q78 22 126 25 Q164 26 169 75 L154 67 L143 53 L92 65Z':
+p.hairStyle===4?'M65 100 Q55 17 123 16 Q186 19 178 101 L170 168 L153 91 Q120 54 84 91 L76 167Z':
+p.hairStyle===5?'M74 79 Q76 25 123 22 Q165 25 172 75 L154 65 L94 62Z':
+'M70 91 Q58 15 125 18 Q185 20 177 106 L160 161 L150 90 Q115 51 86 91Z';
+return `<svg viewBox="0 0 250 260" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="bg${p.id}" x2="1" y2="1"><stop stop-color="#52616d"/><stop offset="1" stop-color="#111923"/></linearGradient><linearGradient id="skin${p.id}" x2="0" y2="1"><stop stop-color="${p.skin}"/><stop offset="1" stop-color="#946b59"/></linearGradient></defs>
+<rect width="250" height="260" fill="url(#bg${p.id})"/>
+<path d="M18 260 Q25 190 80 177 L122 166 L173 179 Q228 194 238 260Z" fill="${p.coat}"/>
+<path d="M103 160 L145 160 L155 199 L125 220 L94 197Z" fill="${p.skin}"/>
+<path d="M75 91 Q72 43 124 38 Q176 39 174 96 L166 141 Q151 174 125 178 Q95 171 81 140Z" fill="url(#skin${p.id})"/>
+<path d="${shape}" fill="${hair}"/>
+<path d="M85 104 Q96 93 108 103 M140 103 Q153 93 164 104" fill="none" stroke="#513d37" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="104" cy="113" rx="5" ry="3" fill="${p.eyes}"/><ellipse cx="148" cy="113" rx="5" ry="3" fill="${p.eyes}"/>
+<circle cx="105" cy="113" r="1.8" fill="#111"/><circle cx="148" cy="113" r="1.8" fill="#111"/>
+<path d="M124 114 L117 139 L129 141" fill="none" stroke="#9c705e" stroke-width="3" stroke-linecap="round"/>
+<path d="M109 153 Q125 161 143 151" fill="none" stroke="#754a44" stroke-width="2"/>
+<path d="M93 185 L125 224 L157 185" fill="none" stroke="#c4b8a6" stroke-width="3" opacity=".6"/>
+<rect x="0" y="0" width="250" height="260" fill="none" stroke="#ffffff" stroke-opacity=".1"/>
+</svg>`;
+}
+
+function sceneArt(type){
+const common=`<defs>
+<linearGradient id="wall" x2="0" y2="1"><stop stop-color="#34404b"/><stop offset="1" stop-color="#121a24"/></linearGradient>
+<linearGradient id="floor" x2="0" y2="1"><stop stop-color="#39434a"/><stop offset="1" stop-color="#10151c"/></linearGradient>
+<linearGradient id="window"><stop stop-color="#162b3d"/><stop offset="1" stop-color="#304858"/></linearGradient>
+<radialGradient id="light"><stop stop-color="#d7b77c" stop-opacity=".32"/><stop offset="1" stop-color="#d7b77c" stop-opacity="0"/></radialGradient>
+</defs>`;
+if(type==='office')return `<svg viewBox="0 0 900 480" preserveAspectRatio="xMidYMid slice">${common}
+<rect width="900" height="360" fill="url(#wall)"/><path d="M0 360 L900 360 L900 480 L0 480Z" fill="url(#floor)"/>
+<path d="M50 30 H305 V280 H50Z" fill="#101923" stroke="#68727b" stroke-width="8"/><rect x="62" y="42" width="231" height="226" fill="url(#window)"/>
+<path d="M180 42 V268 M62 155 H293" stroke="#697b87" stroke-width="5"/>
+<g stroke="#8da0aa" opacity=".4" stroke-width="3"><path d="M80 80 L120 160 M155 55 L200 145 M235 70 L270 150"/></g>
+<path d="M320 0 V360 M610 0 V360" stroke="#65717c" opacity=".25" stroke-width="3"/>
+<rect x="665" y="40" width="175" height="190" fill="#202a34" stroke="#56616c" stroke-width="7"/>
+<rect x="680" y="55" width="145" height="160" fill="#111b25"/>
+<path d="M700 90 H805 M700 115 H805 M700 140 H805 M700 165 H805" stroke="#64717c" stroke-width="4"/>
+<ellipse cx="465" cy="260" rx="270" ry="200" fill="url(#light)"/>
+<path d="M230 300 L700 300 L760 400 L170 400Z" fill="#4b3d32" stroke="#78634d" stroke-width="7"/>
+<path d="M260 400 L245 480 M680 400 L710 480" stroke="#2a2929" stroke-width="20"/>
+<rect x="385" y="250" width="170" height="18" rx="4" fill="#8c765c"/><rect x="415" y="268" width="110" height="65" fill="#292d32"/>
+<path d="M450 245 L490 245 L480 190 L460 190Z" fill="#b69b70"/><ellipse cx="470" cy="185" rx="45" ry="14" fill="#d0b57d"/>
+<path d="M470 180 L470 100" stroke="#9e8b6a" stroke-width="5"/><path d="M430 105 Q470 70 510 105Z" fill="#d1b77f"/>
+<rect x="110" y="330" width="100" height="20" fill="#5c4637"/><path d="M130 350 V420 M190 350 V420" stroke="#302a27" stroke-width="10"/>
+<rect x="750" y="280" width="90" height="80" fill="#3a3029"/><path d="M760 280 V230 H830 V280" fill="none" stroke="#77624d" stroke-width="7"/>
+<g opacity=".5" stroke="#a8b7c1"><path d="M20 15 L8 110 M360 10 L345 90 M580 20 L565 120"/></g>
+<rect width="900" height="480" fill="#09101b" opacity=".24"/></svg>`;
+if(type==='hall')return `<svg viewBox="0 0 900 480" preserveAspectRatio="xMidYMid slice">${common}
+<rect width="900" height="480" fill="#17222c"/><path d="M0 0 L900 0 L700 330 L200 330Z" fill="#303c47"/><path d="M0 480 L900 480 L700 330 L200 330Z" fill="url(#floor)"/>
+<path d="M200 0 L200 330 M700 0 L700 330" stroke="#65717c" stroke-width="9"/>
+<path d="M230 20 H390 V270 H230Z M510 20 H670 V270 H510Z" fill="url(#window)" stroke="#74818b" stroke-width="8"/>
+<path d="M310 20 V270 M590 20 V270" stroke="#77838a" stroke-width="5"/>
+<path d="M0 40 L190 80 V280 L0 300Z M900 40 L710 80 V280 L900 300Z" fill="#111923"/>
+<g fill="#d4b77e"><ellipse cx="450" cy="48" rx="75" ry="10"/><path d="M447 50 V110 H453 V50"/></g><ellipse cx="450" cy="190" rx="210" ry="140" fill="url(#light)"/>
+<path d="M340 330 L560 330 L650 480 L250 480Z" fill="#3d3430" stroke="#78624e" stroke-width="7"/>
+<path d="M365 330 V405 M535 330 V405" stroke="#191e23" stroke-width="12"/>
+<rect x="55" y="260" width="130" height="95" fill="#39434a"/><rect x="65" y="270" width="110" height="75" fill="#18232c"/>
+<path d="M70 300 H170 M120 270 V345" stroke="#687781" stroke-width="3"/>
+<rect x="730" y="260" width="115" height="95" fill="#39434a"/><rect x="740" y="270" width="95" height="75" fill="#18232c"/>
+<path d="M450 355 L430 480 M460 355 L490 480" stroke="#9a8b71" stroke-width="3" opacity=".4"/>
+<rect width="900" height="480" fill="#08111c" opacity=".2"/></svg>`;
+return `<svg viewBox="0 0 900 480" preserveAspectRatio="xMidYMid slice">${common}
+<rect width="900" height="480" fill="#111923"/><path d="M0 0 H900 V480 H0Z" fill="#202b35"/>
+<path d="M0 365 H900 V480 H0Z" fill="#30383c"/>
+<g stroke="#68747b" stroke-width="8"><path d="M80 40 V365 M820 40 V365 M80 40 H820"/></g>
+<path d="M80 70 H820" stroke="#6b7b85" stroke-width="5"/>
+<g fill="#39434a" stroke="#78858a" stroke-width="4"><rect x="120" y="110" width="210" height="130"/><rect x="360" y="110" width="190" height="130"/><rect x="580" y="110" width="190" height="130"/></g>
+<g fill="#111a23"><rect x="135" y="125" width="180" height="100"/><rect x="375" y="125" width="160" height="100"/><rect x="595" y="125" width="160" height="100"/></g>
+<path d="M135 175 H315 M375 175 H535 M595 175 H755" stroke="#68747b" stroke-width="4"/>
+<rect x="250" y="285" width="400" height="95" fill="#39434a" stroke="#75818a" stroke-width="5"/>
+<rect x="280" y="300" width="340" height="55" fill="#121c25"/>
+<circle cx="450" cy="328" r="20" fill="#a88b5e"/><path d="M450 308 V348 M430 328 H470" stroke="#e1c48c" stroke-width="3"/>
+<path d="M250 380 V460 M650 380 V460" stroke="#171d23" stroke-width="16"/>
+<g fill="#d1b77f"><circle cx="180" cy="65" r="12"/><circle cx="450" cy="65" r="12"/><circle cx="720" cy="65" r="12"/></g>
+<path d="M180 65 L180 150 M450 65 L450 150 M720 65 L720 150" stroke="#d1b77f" opacity=".25" stroke-width="2"/>
+<rect width="900" height="480" fill="#050c16" opacity=".25"/></svg>`;
+}
+
+function renderScene(){
+let l=locations[state.location];
+$('locationTitle').textContent=l.title;$('chapter').textContent=l.chapter;$('timeTag').textContent=l.time;
+$('scene').innerHTML=sceneArt(state.location)+`<div class="scene-label">${l.title}</div>`+l.hotspots.map((h,i)=>`<button class="hotspot" style="left:${h[1]}%;top:${h[2]}%" onclick="inspect('${h[0]}')" title="Осмотреть улику">${i+1}</button>`).join('')+`<div class="scene-caption">${l.caption}</div>`;
+document.querySelectorAll('.location').forEach(b=>b.classList.toggle('active',b.dataset.location===state.location));
+}
+function renderPeople(){
+$('peopleCards').innerHTML=people.map(p=>`<div class="person" onclick="personDetail('${p.id}')"><div class="portrait">${portrait(p)}</div><div class="person-info"><b>${p.name}</b><small>${p.role} · ${p.age} лет</small></div></div>`).join('');
+}
+function update(){
+let pct=Math.round(state.clues.length/clueData.length*100);
+$('progress').style.width=pct+'%';$('progressText').textContent='Расследование: '+pct+'%';
+$('recent').innerHTML=state.clues.length?state.clues.slice(-3).reverse().map(id=>{let c=clueData.find(x=>x.id===id);return `<div class="clue"><div class="clue-icon">${c.icon}</div><div><b>${c.name}</b><small>Улика обнаружена</small></div></div>`}).join(''):'<p class="muted">Улик пока нет. Осмотрите место происшествия.</p>';
+$('statusText').textContent=state.solved?'Дело завершено':'Активное расследование';
+}
+function log(msg){state.journal.push({time:new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),msg});saveGame(false)}
+function inspect(id){
+let c=clueData.find(x=>x.id===id);if(!c)return;
+if(!state.clues.includes(id)){state.clues.push(id);log('Обнаружена улика: '+c.name);update()}
+openModal(`<div class="eyebrow">ОБЪЕКТ / УЛИКА</div><h2>${c.icon} ${c.name}</h2><p>${c.desc}</p><div class="dialogue"><b>Заметка следователя</b><br>${c.hint}</div><p class="muted">Локация: ${locations[c.place].title}</p><div class="modal-actions"><button class="action primary" onclick="closeModal()">Зафиксировать</button><button class="action" onclick="showTab('board');closeModal()">На доску улик</button></div>`);
+}
+function inspectAll(){let ids=locations[state.location].hotspots.map(x=>x[0]);ids.forEach(id=>{if(!state.clues.includes(id)){state.clues.push(id);let c=clueData.find(x=>x.id===id);log('Обнаружена улика: '+c.name)}});update();openModal(`<h2>Осмотр завершён</h2><p>Вы осмотрели доступные объекты в локации «${locations[state.location].title}». Новых находок: ${ids.length}.</p><button class="action primary" onclick="closeModal()">Продолжить</button>`)}
+function personDetail(id){
+let p=people.find(x=>x.id===id);let spoken=state.talked.includes(id);
+openModal(`<div class="eyebrow">ДОСЬЕ / ПОДОЗРЕВАЕМЫЙ</div><div style="display:grid;grid-template-columns:180px 1fr;gap:18px"><div class="portrait" style="height:220px">${portrait(p)}</div><div><h2>${p.name}</h2><p class="muted">${p.role} · ${p.age} лет</p><p>${p.desc}</p><span class="tag">${spoken?'ДОПРОШЕН':'НЕ ДОПРОШЕН'}</span></div></div><div class="dialogue"><b>Показания</b><br>${spoken?'Вы уже беседовали с этим человеком. Его слова внесены в журнал.':'«Я не понимаю, почему вы задаёте мне эти вопросы. Я уже всё рассказал полиции».'}</div><div class="modal-actions"><button class="action primary" onclick="question('${id}')">Задать вопросы</button><button class="action" onclick="showTab('clues');closeModal()">Сопоставить улики</button></div>`);
+}
+function question(id){
+let p=people.find(x=>x.id===id);state.talked.includes(id)||state.talked.push(id);log('Проведён допрос: '+p.name);
+openModal(`<div class="eyebrow">ДОПРОС / ${p.name}</div><h2>Выберите тему разговора</h2><p>Следователь: «Мне нужно уточнить несколько деталей той ночи».</p><div class="dialogue">${p.name}: «Я готов ответить. Но не обещаю, что вам понравится услышанное».</div><div class="modal-actions"><button class="action" onclick="answer('${id}',0)">Где вы были в 23:17?</button><button class="action" onclick="answer('${id}',1)">Что вы знаете об архиве?</button><button class="action" onclick="answer('${id}',2)">Кто отключил камеры?</button></div>`);
+}
+function answer(id,n){
+let p=people.find(x=>x.id===id);
+let replies=[
+['Я был в своём кабинете. По крайней мере, так я помню.','Я находилась в медицинском блоке. Время могу подтвердить по журналу.','Проверял щиток. В здании были перебои с электричеством.','В архиве. Я работала с документами до позднего вечера.','На посту. Я не покидал входную зону.','Записывала интервью. Но в тот момент была одна.'],
+['Архив закрыт не просто так. Там хранятся старые материалы.','Некоторые документы должны были быть уничтожены.','Я не имею отношения к архиву.','В архиве есть фотография, которую лучше не находить.','Я туда не заходил. Это не моя зона ответственности.','Я приехала сюда не только ради интервью.'],
+['Система безопасности работала исправно.','Я не разбираюсь в камерах.','Отключение могло произойти из-за неисправности.','У меня нет доступа к панели.','Доступ есть у инженера и директора.','Я слышала щелчок реле перед отключением света.']
+];
+let text=replies[n][people.findIndex(x=>x.id===id)];
+log('Вопрос подозреваемому '+p.name+': '+text);
+openModal(`<h2>Ответ получен</h2><div class="dialogue"><b>${p.name}</b><br>«${text}»</div><p class="muted">Показания сохранены в журнале. Сравните их с найденными уликами.</p><button class="action primary" onclick="personDetail('${id}')">Вернуться к досье</button>`);
+}
+function showTab(tab){
+state.tab=tab;document.querySelectorAll('.navbtn[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+let c=$('content');
+if(tab==='scene'){c.innerHTML='<div class="section-head"><h3>ЛИЦА ДЕЛА</h3><span class="tag">6 ПЕРСОН</span></div><div class="cards" id="peopleCards"></div>';renderPeople()}
+if(tab==='people'){c.innerHTML='<div class="section-head"><h3>ДОСЬЕ ПОДОЗРЕВАЕМЫХ</h3></div><div class="cards" id="peopleCards"></div>';renderPeople()}
+if(tab==='clues'){c.innerHTML='<div class="section-head"><h3>КАТАЛОГ УЛИК</h3><span class="tag">'+state.clues.length+'/'+clueData.length+'</span></div><div class="board">'+clueData.map(x=>`<div class="board-item" onclick="inspect('${x.id}')"><b>${state.clues.includes(x.id)?x.icon:'?' } ${state.clues.includes(x.id)?x.name:'Неизвестный объект'}</b><p class="muted">${state.clues.includes(x.id)?x.desc.slice(0,95)+'...':'Улика ещё не обнаружена'}</p></div>`).join('')+'</div>'}
+if(tab==='board'){c.innerHTML=`<div class="section-head"><h3>ДОСКА РАССЛЕДОВАНИЯ</h3><span class="tag">СОПОСТАВЛЕНИЕ</span></div><p class="muted">Выберите две найденные улики, чтобы соединить их. Смысловая связь появится в журнале расследования.</p><div class="board">${state.clues.map(id=>{let x=clueData.find(y=>y.id===id);return `<button class="board-item ${state.selected.includes(id)?'selected':''}" onclick="toggleClue('${id}')">${x.icon} ${x.name}</button>`}).join('')||'<p class="muted">Сначала найдите улики в локациях.</p>'}</div><div class="modal-actions"><button class="action primary" onclick="connectClues()">Соединить выбранные улики</button></div><div id="connections" style="margin-top:14px"></div>`;renderConnections()}
+if(tab==='journal'){c.innerHTML='<div class="section-head"><h3>ЖУРНАЛ СЛЕДОВАТЕЛЯ</h3></div>'+(state.journal.slice().reverse().map(x=>`<div class="clue"><span class="tag">${x.time}</span><div class="muted">${x.msg}</div></div>`).join('')||'<p class="muted">Записей пока нет.</p>')}
+}
+function toggleClue(id){if(state.selected.includes(id))state.selected=state.selected.filter(x=>x!==id);else if(state.selected.length<2)state.selected.push(id);showTab('board')}
+function connectClues(){
+if(state.selected.length!==2){openModal('<h2>Недостаточно данных</h2><p>Выберите ровно две улики на доске.</p><button class="action primary" onclick="closeModal()">Понятно</button>');return}
+let a=clueData.find(x=>x.id===state.selected[0]),b=clueData.find(x=>x.id===state.selected[1]);
+log('Сопоставлены улики: '+a.name+' + '+b.name);
+let result='Возможная связь: обе улики могут относиться к одной последовательности событий. Это гипотеза, а не доказанный факт.';
+if([a.id,b.id].includes('watch')&&[a.id,b.id].includes('recorder'))result='Сильная связь: диктофон содержит упоминание времени 23:17, а часы остановлены именно на этой отметке. Возможно, отключение света было заранее спланировано.';
+if([a.id,b.id].includes('keycard')&&[a.id,b.id].includes('footprint'))result='Сильная связь: карта доступа и следы у служебного коридора указывают на перемещение человека через закрытую часть здания.';
+if([a.id,b.id].includes('letter')&&[a.id,b.id].includes('photo'))result='Сильная связь: письмо говорит об архиве, а фотография подтверждает, что прошлое сотрудников может быть связано с исчезновением.';
+state.selected=[];log(result);showTab('board');$('connections').innerHTML=`<div class="dialogue"><b>Вывод следователя</b><br>${result}</div>`;
+}
+function renderConnections(){let el=$('connections');if(el)el.innerHTML=state.journal.filter(x=>x.msg.startsWith('Возможная связь')||x.msg.startsWith('Сильная связь')).slice(-4).map(x=>`<div class="dialogue">${x.msg}</div>`).join('')}
+function openModal(html){$('modalContent').innerHTML=html;$('modal').classList.add('show')}
+function closeModal(){$('modal').classList.remove('show')}
+function saveGame(show=true){localStorage.setItem('darkcase_save',JSON.stringify(state));if(show)openModal('<h2>Сохранение выполнено</h2><p>Прогресс расследования сохранён в этом браузере.</p><button class="action primary" onclick="closeModal()">Продолжить</button>')}
+function loadGame(){try{let s=JSON.parse(localStorage.getItem('darkcase_save'));if(s)Object.assign(state,s)}catch(e){}}
+function exportSave(){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='dark-case-save.json';a.click();URL.revokeObjectURL(a.href)}
+function resetGame(){if(!confirm('Удалить сохранение и начать расследование заново?'))return;localStorage.removeItem('darkcase_save');location.reload()}
+document.querySelectorAll('.location').forEach(b=>b.addEventListener('click',()=>{state.location=b.dataset.location;renderScene();showTab('scene')}));
+document.querySelectorAll('.navbtn[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+loadGame();renderScene();renderPeople();update();
+</script>
+</body>
+</html>
