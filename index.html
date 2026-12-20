@@ -2,458 +2,586 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DARK CASE — THE FORGOTTEN FILE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DARK CASE — The Missing</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Oswald:wght@300;400;500;600&display=swap');
-:root{--red:#b52d35;--cream:#d9d1bd;--dark:#080b0d}
+:root {
+  --bg:#080a0e;
+  --panel:#10141c;
+  --panel2:#151b25;
+  --line:rgba(255,255,255,.09);
+  --text:#e8e8e5;
+  --muted:#89909b;
+  --red:#a94d50;
+  --gold:#c3a477;
+  --green:#789987;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#050708;color:var(--cream);font-family:Oswald,Arial,sans-serif;overflow:hidden}
-canvas{display:block;width:100vw;height:100vh;image-rendering:pixelated}
-#menu{position:fixed;inset:0;z-index:5;background:radial-gradient(ellipse at 70% 50%,#253038 0%,#101719 40%,#030506 100%);display:flex;align-items:center;padding:9vw}
-#menu:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,#0002 4px)}
-.menuContent{position:relative;z-index:1;max-width:580px}
-.logo{font-size:clamp(60px,10vw,125px);line-height:.78;letter-spacing:10px;font-weight:600;color:#e2ded4;text-shadow:5px 5px 0 #5b151a}
-.subtitle{font:14px monospace;letter-spacing:7px;color:#b94b4b;margin:30px 0}
-.description{color:#aaa;line-height:1.8;max-width:450px;font-size:17px}
-#start{background:#8e2028;color:#eee;border:1px solid #c15b5b;padding:17px 42px;font:20px Oswald;letter-spacing:4px;margin-top:35px;cursor:pointer;transition:.3s}
-#start:hover{background:#bc2935;box-shadow:0 0 35px #b22}
-.small{font:11px monospace;color:#777;margin-top:24px;line-height:2}
-#ui{position:fixed;inset:0;pointer-events:none;display:none}
-#top{position:absolute;top:20px;left:24px;font:12px monospace;letter-spacing:2px;color:#aaa}
-#task{position:absolute;top:48px;left:24px;font-size:18px;text-shadow:0 2px 4px black}
-#bottom{position:absolute;bottom:24px;left:24px;font:12px monospace;color:#aaa}
-#hint{position:absolute;bottom:22px;right:24px;text-align:right;font:11px monospace;color:#999;line-height:2}
-#prompt{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);background:#090b0ddd;border:1px solid #77604b;padding:12px 24px;font:14px monospace;display:none}
-#toast{position:absolute;top:20%;left:50%;transform:translateX(-50%);color:#e3d0ae;letter-spacing:3px;font:13px monospace;opacity:0;transition:opacity .5s;text-align:center}
-#cross{position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;background:#e7ddc7;box-shadow:0 0 8px white}
-#shade{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 35%,#0009 100%)}
-#panel{display:none;position:fixed;inset:0;background:#06090af2;z-index:7;padding:7vh 8vw;overflow:auto}
-#panel h1{font-size:42px;letter-spacing:5px;color:#b74b4b;margin:0}
-#panel .sub{font:12px monospace;color:#888;margin-top:10px}
-#inventory{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:35px}
-.item{background:#111718;border:1px solid #333;padding:20px;min-height:120px}
-.item h3{font-size:18px;letter-spacing:2px;margin:0 0 12px}
-.item p{font:12px monospace;color:#999;line-height:1.7}
-.close{background:#81252a;color:white;border:0;padding:13px 30px;font:16px Oswald;margin-top:35px;cursor:pointer}
-#dialog{display:none;position:fixed;inset:0;z-index:8;background:#000b;align-items:center;justify-content:center;padding:20px}
-.dialogBox{max-width:600px;width:100%;background:#151919;border:1px solid #715b4d;padding:35px;box-shadow:0 0 80px #000}
-.dialogBox h2{font-size:27px;letter-spacing:3px;color:#d2bda0}
-.dialogBox p{font:14px monospace;color:#bbb;line-height:2;white-space:pre-line}
-.dialogBox button{background:#85242b;color:white;border:0;padding:12px 28px;font:15px Oswald;cursor:pointer}
-#pause{display:none;position:fixed;inset:0;z-index:6;background:#030607e8;align-items:center;justify-content:center;text-align:center}
-#pause h1{font-size:60px;letter-spacing:8px}
-#pause button{background:#86232b;color:white;border:0;padding:15px 40px;font:18px Oswald;cursor:pointer}
-#ending{display:none;position:fixed;inset:0;z-index:9;background:#050708;align-items:center;justify-content:center;text-align:center}
-#ending h1{font-size:clamp(45px,8vw,90px);letter-spacing:8px;color:#b34a4a}
-@media(max-width:650px){#menu{padding:7vw}.logo{font-size:65px}.description{font-size:14px}}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:"Segoe UI",Arial,sans-serif;min-height:100vh;
+}
+button{font:inherit}
+.noise{
+  position:fixed;inset:0;pointer-events:none;z-index:10;opacity:.08;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E");
+}
+.topbar{
+  height:66px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 5%;border-bottom:1px solid var(--line);
+  background:rgba(7,9,13,.94);position:relative;z-index:2;
+}
+.brand{font-family:Georgia,serif;letter-spacing:5px;font-size:19px}
+.brand span{color:var(--red)}
+.topright{font-size:10px;letter-spacing:2px;color:var(--muted)}
+.layout{
+  max-width:1500px;margin:auto;padding:28px 4%;
+  display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;
+}
+.main{min-width:0}
+.scene{
+  min-height:330px;position:relative;overflow:hidden;
+  border:1px solid var(--line);background:#131820;
+  display:flex;align-items:flex-end;padding:34px;
+}
+.scene:before{
+  content:"";position:absolute;inset:0;
+  background:
+    linear-gradient(0deg,rgba(4,6,10,.98),transparent 78%),
+    linear-gradient(90deg,rgba(5,7,11,.55),transparent),
+    var(--scene,linear-gradient(135deg,#202a37,#090d13));
+  transition:background 1s;
+}
+.scene:after{
+  content:"";position:absolute;inset:-50%;
+  background:repeating-linear-gradient(105deg,transparent 0 18px,rgba(180,200,220,.06) 19px,transparent 20px);
+  animation:rain 1.1s linear infinite;pointer-events:none;
+}
+@keyframes rain{to{transform:translate(40px,70px)}}
+.scene-content{position:relative;z-index:1}
+.chapter{
+  font-size:10px;letter-spacing:4px;color:var(--gold);margin-bottom:12px;
+  text-transform:uppercase;
+}
+.scene-title{font:clamp(30px,5vw,55px) Georgia,serif;margin:0 0 10px}
+.scene-subtitle{color:#aeb4bc;font-size:12px;letter-spacing:2px}
+.content{
+  margin-top:18px;background:var(--panel);border:1px solid var(--line);
+  padding:30px 34px;
+}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  color:var(--muted);font-size:10px;letter-spacing:2px;text-transform:uppercase}
+.story{
+  font:17px/1.9 Georgia,serif;color:#d0d1d0;margin:24px 0;
+  white-space:pre-line;min-height:110px;
+}
+.story strong{color:var(--gold);font-weight:normal}
+.choices{display:grid;gap:10px;margin-top:22px}
+.choice{
+  width:100%;text-align:left;padding:17px 18px;
+  background:var(--panel2);border:1px solid var(--line);
+  color:#dfe1e3;cursor:pointer;transition:.25s;display:flex;gap:15px;
+  align-items:center;
+}
+.choice:hover{border-color:var(--gold);background:#202733;transform:translateX(4px)}
+.choice .num{font:12px Georgia,serif;color:var(--gold)}
+.choice small{display:block;color:var(--muted);margin-top:5px;font-size:11px}
+.continue{
+  background:var(--red);color:white;border:0;padding:14px 24px;
+  letter-spacing:2px;font-size:10px;cursor:pointer;margin-top:12px;
+}
+.continue:hover{background:#c26467}
+.side{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);padding:20px}
+.card-title{font-size:10px;letter-spacing:3px;color:var(--gold);margin-bottom:17px}
+.stat{margin:15px 0}
+.stat-head{display:flex;justify-content:space-between;font-size:11px;color:#b7bdc5;margin-bottom:8px}
+.bar{height:3px;background:#252b34}
+.bar i{display:block;height:100%;background:var(--red);transition:width .5s}
+.bar.green i{background:var(--green)}
+.bar.gold i{background:var(--gold)}
+.evidence{font-size:12px;color:#aeb4bc;padding:9px 0;border-bottom:1px solid var(--line)}
+.evidence:last-child{border:0}
+.evidence:before{content:"◆";color:var(--gold);font-size:8px;margin-right:10px}
+.empty{font-size:11px;color:#666e79;line-height:1.6}
+.log{font-size:11px;color:#929aa5;line-height:1.8;max-height:160px;overflow:auto}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:5px}
+.minibtn{background:transparent;border:1px solid var(--line);color:#9da5af;
+  padding:9px 12px;font-size:9px;letter-spacing:1px;cursor:pointer}
+.minibtn:hover{border-color:var(--gold);color:var(--gold)}
+.overlay{
+  position:fixed;inset:0;background:rgba(3,5,8,.97);z-index:20;
+  display:flex;align-items:center;justify-content:center;padding:20px;
+}
+.intro{text-align:center;max-width:700px}
+.intro-kicker{font-size:10px;letter-spacing:7px;color:var(--red)}
+.intro h1{font:clamp(55px,12vw,105px) Georgia,serif;letter-spacing:8px;
+  margin:18px 0 5px}
+.intro h1 span{color:var(--red)}
+.intro-sub{font-size:11px;letter-spacing:5px;color:#9299a3}
+.intro-line{height:1px;width:100px;background:var(--gold);margin:32px auto}
+.intro p{font:16px/1.9 Georgia,serif;color:#aeb4bc}
+.startbtn{margin-top:25px;padding:16px 34px;background:var(--red);
+  border:0;color:white;letter-spacing:3px;font-size:10px;cursor:pointer}
+.startbtn:hover{background:#c26467}
+.hidden{display:none!important}
+.toast{
+  position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+  background:#222b32;border:1px solid var(--gold);padding:12px 20px;
+  font-size:11px;letter-spacing:1px;z-index:30;opacity:0;transition:.3s;
+  pointer-events:none;
+}
+.toast.show{opacity:1}
+.ending{text-align:center;padding:30px 0}
+.ending h2{font:38px Georgia,serif;color:var(--gold)}
+@media(max-width:900px){
+ .layout{grid-template-columns:1fr}
+ .side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ .layout{padding:14px}
+ .scene{min-height:260px;padding:22px}
+ .content{padding:22px}
+ .side{grid-template-columns:1fr}
+ .topbar{padding:0 18px}
+}
 </style>
 </head>
 <body>
-<div id="menu">
- <div class="menuContent">
-  <div class="logo">DARK<br>CASE</div>
-  <div class="subtitle">THE FORGOTTEN FILE</div>
-  <div class="description">1998. Маленький город, в котором люди исчезают без следа.<br><br>Ты получил дело № 0241. Последнее место, где видели пропавшего журналиста, — заброшенная квартира на окраине города.<br><br>Но в материалах дела есть одна странность: фотография человека, которого никто не помнит.</div>
-  <button id="start">НАЧАТЬ ИГРУ</button>
-  <div class="small">WASD — ДВИЖЕНИЕ<br>E — ВЗАИМОДЕЙСТВИЕ<br>SHIFT — БЕГ<br>J — ДОСЬЕ<br>F — ФОНАРИК<br>ESC — ПАУЗА</div>
- </div>
+<div class="noise"></div>
+
+<div id="intro" class="overlay">
+  <div class="intro">
+    <div class="intro-kicker">AN INTERACTIVE DETECTIVE STORY</div>
+    <h1>DARK <span>CASE</span></h1>
+    <div class="intro-sub">THE MISSING</div>
+    <div class="intro-line"></div>
+    <p>Некоторые тайны лучше оставить buried.<br>Но что, если правда уже знает твоё имя?</p>
+    <p style="font-size:11px;color:#737b86">Одна ночь. Один пропавший человек. Слишком много лжи.</p>
+    <button class="startbtn" onclick="startGame()">НАЧАТЬ РАССЛЕДОВАНИЕ</button>
+    <div style="margin-top:22px">
+      <button class="minibtn" onclick="loadGame()">ЗАГРУЗИТЬ СОХРАНЕНИЕ</button>
+    </div>
+  </div>
 </div>
-<canvas id="game"></canvas>
-<div id="ui">
- <div id="top">DARK CASE // FILE 0241</div>
- <div id="task">Найди первую улику</div>
- <div id="cross"></div><div id="shade"></div>
- <div id="bottom">REC ● 00:00</div>
- <div id="hint">WASD — MOVE<br>SHIFT — RUN<br>E — INTERACT<br>F — FLASHLIGHT<br>J — FILE</div>
- <div id="prompt"></div><div id="toast"></div>
+
+<header class="topbar">
+  <div class="brand">DARK <span>CASE</span></div>
+  <div class="topright">CASE № 047 — CLASSIFIED</div>
+</header>
+
+<div class="layout">
+  <main class="main">
+    <section class="scene" id="scene">
+      <div class="scene-content">
+        <div class="chapter" id="chapter">ГЛАВА I</div>
+        <h1 class="scene-title" id="sceneTitle">Дождь</h1>
+        <div class="scene-subtitle" id="sceneSubtitle">ГОРОД НЕ СПИТ</div>
+      </div>
+    </section>
+    <section class="content">
+      <div class="meta">
+        <span id="location">МЕСТО: НЕИЗВЕСТНО</span>
+        <span id="time">02:13 AM</span>
+      </div>
+      <div class="story" id="story"></div>
+      <div id="choices" class="choices"></div>
+      <div id="ending" class="ending hidden"></div>
+    </section>
+    <div class="actions">
+      <button class="minibtn" onclick="saveGame()">СОХРАНИТЬ</button>
+      <button class="minibtn" onclick="showJournal()">ЖУРНАЛ ДЕЛА</button>
+      <button class="minibtn" onclick="restartGame()">НАЧАТЬ ЗАНОВО</button>
+    </div>
+  </main>
+
+  <aside class="side">
+    <div class="card">
+      <div class="card-title">СОСТОЯНИЕ ДЕТЕКТИВА</div>
+      <div class="stat">
+        <div class="stat-head"><span>ПСИХОЛОГИЧЕСКАЯ УСТОЙЧИВОСТЬ</span><b id="mindVal">75</b></div>
+        <div class="bar"><i id="mindBar" style="width:75%"></i></div>
+      </div>
+      <div class="stat">
+        <div class="stat-head"><span>ДОВЕРИЕ</span><b id="trustVal">40</b></div>
+        <div class="bar green"><i id="trustBar" style="width:40%"></i></div>
+      </div>
+      <div class="stat">
+        <div class="stat-head"><span>РЕПУТАЦИЯ</span><b id="repVal">50</b></div>
+        <div class="bar gold"><i id="repBar" style="width:50%"></i></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">СОБРАННЫЕ УЛИКИ</div>
+      <div id="evidenceList" class="empty">Пока ничего не найдено.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">ПОСЛЕДНИЕ ЗАПИСИ</div>
+      <div id="log" class="log">Расследование ещё не началось.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">ИНФОРМАЦИЯ</div>
+      <div class="empty">ДЕЛО: ПРОПАЖА МАРКА РИДА<br>СТАТУС: ОТКРЫТО<br>ВЕДУЩИЙ: АЛЕКС МОРГАН</div>
+    </div>
+  </aside>
 </div>
-<div id="panel">
- <h1>ДОСЬЕ РАССЛЕДОВАНИЯ</h1>
- <div class="sub">ДЕЛО № 0241 // СОБРАННЫЕ ДОКАЗАТЕЛЬСТВА</div>
- <div id="inventory"></div>
- <button class="close" id="closePanel">ЗАКРЫТЬ [J]</button>
-</div>
-<div id="dialog">
- <div class="dialogBox">
-  <h2 id="dialogTitle"></h2>
-  <p id="dialogText"></p>
-  <button id="dialogClose">ПРОДОЛЖИТЬ</button>
- </div>
-</div>
-<div id="pause"><div><h1>ПАУЗА</h1><p style="font:13px monospace;color:#888">РАССЛЕДОВАНИЕ ПРИОСТАНОВЛЕНО</p><button id="resume">ПРОДОЛЖИТЬ</button></div></div>
-<div id="ending"><div><h1>ДЕЛО ЗАКРЫТО</h1><p style="font:14px monospace;color:#888">НО НЕ ВСЕ ТАЙНЫ БЫЛИ РАСКРЫТЫ.</p><button class="close" onclick="location.reload()">ВЕРНУТЬСЯ В МЕНЮ</button></div></div>
+<div id="toast" class="toast"></div>
+
 <script>
-(()=>{
-const canvas=document.getElementById('game');
-const ctx=canvas.getContext('2d');
-const $=id=>document.getElementById(id);
-const W=960,H=540;
-let scale=1;
-function resize(){canvas.width=innerWidth;canvas.height=innerHeight;scale=Math.min(canvas.width/W,canvas.height/H);}
-addEventListener('resize',resize);resize();
+const scenes = {
+start:{
+chapter:"ГЛАВА I — ПОСЛЕДНИЙ ЗВОНОК",title:"Дождливая ночь",subtitle:"ГОРОД НЕ СПИТ",
+location:"КВАРТИРА ДЕТЕКТИВА",time:"02:13 AM",bg:"linear-gradient(120deg,#28394b,#111b29 55%,#080b11)",
+text:"Телефон зазвонил в 02:13. Ты не спал. Последние три недели сон стал чем-то необязательным.\n\nНа экране — неизвестный номер. Ты отвечаешь, но сначала слышишь только шум. Затем женский голос произносит имя, которое ты надеялся больше никогда не услышать.\n\n«Алекс... Марк пропал. И на этот раз всё гораздо хуже».\n\nСвязь обрывается.",
+choices:[
+["Перезвонить на номер","Ты должен понять, кто это был.",{trust:2}, "call"],
+["Найти адрес Марка","Сначала нужно проверить место исчезновения.",{rep:2},"address"],
+["Остаться и прослушать запись","Возможно, в шуме есть что-то важное.",{mind:3},"record"]
+]},
+call:{
+chapter:"ГЛАВА I",title:"Тишина в трубке",subtitle:"НЕИЗВЕСТНЫЙ НОМЕР",
+location:"КВАРТИРА ДЕТЕКТИВА",time:"02:19 AM",bg:"linear-gradient(120deg,#17232d,#080b10)",
+text:"Ты набираешь номер. Один гудок. Второй. Потом автоматический голос сообщает, что абонент недоступен.\n\nНо кое-что странное: номер зарегистрирован на старую городскую клинику, закрытую много лет назад.\n\nТы записываешь адрес. В эту ночь придётся посетить несколько мест.",
+choices:[
+["Отправиться к дому Марка","Начать с того места, где его видели в последний раз.",{rep:2},"address"],
+["Проверить старую клинику","Слишком странное совпадение, чтобы игнорировать.",{mind:-3},"clinic"]
+]},
+address:{
+chapter:"ГЛАВА I",title:"Квартира 47",subtitle:"ПОСЛЕДНЕЕ МЕСТО",
+location:"ДОМ МАРКА РИДА",time:"02:46 AM",bg:"linear-gradient(120deg,#34302b,#17191d 55%,#090b0e)",
+text:"Дом Марка встречает тебя пустыми окнами и запахом мокрого бетона. Дверь квартиры не заперта.\n\nВнутри всё выглядит обычно. Слишком обычно. На столе стоит чашка с недопитым кофе. Рядом лежит телефон с разбитым экраном.\n\nНа стене висит фотография: Марк, ты и ещё один человек. Лицо третьего участника аккуратно вырезано.",
+choices:[
+["Осмотреть телефон","На экране может остаться что-нибудь полезное.",{evidence:"Телефон Марка",rep:2},"phone"],
+["Изучить фотографию","Почему кто-то удалил именно это лицо?",{evidence:"Испорченная фотография",mind:-2},"photo"],
+["Проверить кухню","На столе лежит что-то ещё.",{evidence:"Квитанция из архива",trust:1},"kitchen"]
+]},
+record:{
+chapter:"ГЛАВА I",title:"Голос из помех",subtitle:"ВОСПОМИНАНИЕ",
+location:"КВАРТИРА ДЕТЕКТИВА",time:"02:21 AM",bg:"linear-gradient(120deg,#292332,#11101a)",
+text:"Ты включаешь запись звонка. Между помехами слышится едва различимый звук: три коротких удара, пауза, ещё один.\n\nТы знаешь этот ритм. Марк использовал его в детстве, когда вы играли в секретные сигналы.\n\nОн жив. Или кто-то очень хорошо знает ваше прошлое.",
+choices:[
+["Ехать к Марку","Время не на твоей стороне.",{},"address"],
+["Найти старую клинику","Номер телефона всё ещё не даёт покоя.",{},"clinic"]
+]},
+phone:{
+chapter:"ГЛАВА I",title:"Последнее сообщение",subtitle:"УСТРОЙСТВО ИЗЪЯТО",
+location:"КВАРТИРА МАРКА",time:"03:02 AM",bg:"linear-gradient(120deg,#243039,#10151c)",
+text:"Экран телефона почти не работает. Но последнее уведомление сохранилось.\n\n«Не верь человеку из отдела. Он был там в ту ночь».\n\nСообщение отправлено за несколько минут до исчезновения. Отправитель — сам Марк.\n\nВ истории вызовов есть один повторяющийся контакт: инспектор Рид.",
+choices:[
+["Позвонить инспектору Риду","Пусть объяснит, что происходит.",{trust:-3},"inspector"],
+["Не привлекать полицию","Слишком много неизвестных.",{rep:2},"basement"]
+]},
+photo:{
+chapter:"ГЛАВА I",title:"Вырезанное лицо",subtitle:"СТАРАЯ ФОТОГРАФИЯ",
+location:"КВАРТИРА МАРКА",time:"03:05 AM",bg:"linear-gradient(120deg,#37312c,#131519)",
+text:"На обратной стороне фотографии написано: «Трое обещали молчать».\n\nТы помнишь тот день. Помнишь дождь, школьный двор и чувство, что произошло что-то непоправимое.\n\nНо самого события в памяти нет. Только пустота, которую ты научился обходить.",
+choices:[
+["Забрать фотографию","Это может быть важной уликой.",{evidence:"Надпись на фотографии",mind:-2},"basement"],
+["Оставить её на месте","Сначала нужно найти другие ответы.",{rep:1},"basement"]
+]},
+kitchen:{
+chapter:"ГЛАВА I",title:"Квитанция",subtitle:"СЛЕД В ПРОШЛОЕ",
+location:"КУХНЯ МАРКА",time:"03:08 AM",bg:"linear-gradient(120deg,#39332b,#15191d)",
+text:"Квитанция выписана на архив №9. Дата — вчерашний день. Марк оплатил доступ к документам, которые должны были быть уничтожены десять лет назад.\n\nНа полях его рукой написано: «Если она ещё там, всё начнётся заново».",
+choices:[
+["Ехать в архив","Ответы могут быть в старых документах.",{evidence:"Квитанция архива №9"},"archive"],
+["Сначала проверить клинику","Возможно, «она» относится к пациентке.",{},"clinic"]
+]},
+clinic:{
+chapter:"ГЛАВА II — СТАРЫЕ ДОЛГИ",title:"Заброшенная клиника",subtitle:"ЗДАНИЕ №12",
+location:"СТАРАЯ КЛИНИКА",time:"03:41 AM",bg:"linear-gradient(120deg,#344044,#161c20 60%,#080b0e)",
+text:"Клиника давно закрыта, но на втором этаже горит свет. Дверь открывается с тихим скрипом.\n\nВнутри — пустые коридоры, старые каталоги и стойкий запах антисептика. На стене висит выцветшая табличка: «Отделение наблюдения».\n\nИз глубины здания доносится звук шагов.",
+choices:[
+["Позвать неизвестного","Возможно, это человек, который звонил.",{trust:2},"nurse"],
+["Спрятаться и наблюдать","Не стоит выдавать своё присутствие.",{mind:2},"shadow"],
+["Осмотреть регистратуру","Сначала найти документы.",{evidence:"Журнал клиники"},"register"]
+]},
+inspector:{
+chapter:"ГЛАВА II",title:"Инспектор",subtitle:"РАЗГОВОР БЕЗ СВИДЕТЕЛЕЙ",
+location:"ТЕЛЕФОННЫЙ ЗВОНОК",time:"03:16 AM",bg:"linear-gradient(120deg,#27313a,#0c1016)",
+text:"Рид отвечает почти мгновенно. Ты спрашиваешь о сообщении Марка.\n\nПауза. Затем он говорит: «Алекс, оставь это дело. Ты не помнишь, что случилось десять лет назад. И тебе не нужно вспоминать».\n\nОн знает о фотографии. И знает, что ты её видел.",
+choices:[
+["Потребовать объяснений","Ты больше не собираешься слушать приказы.",{rep:3,trust:-2},"basement"],
+["Сделать вид, что согласен","Пусть думает, что ты отступил.",{mind:2},"archive"]
+]},
+basement:{
+chapter:"ГЛАВА II",title:"Под домом",subtitle:"ЗАПЕРТАЯ ДВЕРЬ",
+location:"ПОДВАЛ ДОМА МАРКА",time:"03:34 AM",bg:"linear-gradient(120deg,#30343a,#17191e 55%,#08090c)",
+text:"За старой дверью обнаруживается лестница вниз. На стенах — свежие следы грязи. В подвале стоит металлический шкаф.\n\nВнутри лежат три папки. На каждой имя: Марк Рид, Алекс Морган и Эвелин Кросс.\n\nТретье имя ничего тебе не говорит. Но почерк на папке кажется знакомым.",
+choices:[
+["Открыть папку Эвелин","Нужно узнать, кто она.",{evidence:"Папка Эвелин Кросс",mind:-3},"archive"],
+["Забрать все документы","Ничего нельзя оставлять.",{evidence:"Три личных дела",rep:2},"archive"]
+]},
+nurse:{
+chapter:"ГЛАВА II",title:"Женщина в белом",subtitle:"НЕЗВАНАЯ ВСТРЕЧА",
+location:"КОРИДОР КЛИНИКИ",time:"03:49 AM",bg:"linear-gradient(120deg,#38454a,#151b20)",
+text:"В коридоре стоит женщина в белом халате. Она выглядит так, словно ждала тебя.\n\n«Вы опоздали, Алекс. Марк просил передать: не ищите виноватого. Ищите того, кто выжил».\n\nОна протягивает тебе ключ с номером 09.",
+choices:[
+["Взять ключ и спросить о Марке","Ты должен знать, где он.",{trust:3,evidence:"Ключ №09"},"register"],
+["Спросить, кто такая Эвелин","Имя не даёт покоя.",{rep:2},"register"]
+]},
+shadow:{
+chapter:"ГЛАВА II",title:"Чужие шаги",subtitle:"КТО-ТО РЯДОМ",
+location:"КЛИНИКА",time:"03:52 AM",bg:"linear-gradient(120deg,#242e35,#090d12)",
+text:"Шаги приближаются. Ты видишь силуэт в конце коридора. Он останавливается возле двери кабинета и оставляет на полу конверт.\n\nКогда ты подходишь, коридор уже пуст.\n\nВнутри конверта — снимок старого школьного двора. На нём трое детей.",
+choices:[
+["Забрать снимок","Ещё одна часть прошлого.",{evidence:"Снимок школьного двора"},"archive"],
+["Проверить кабинет","Возможно, человек ещё рядом.",{mind:-2},"register"]
+]},
+register:{
+chapter:"ГЛАВА II",title:"Журнал пациентов",subtitle:"ЗАПИСИ НЕ ДОЛЖНЫ БЫЛИ СОХРАНИТЬСЯ",
+location:"РЕГИСТРАТУРА",time:"04:03 AM",bg:"linear-gradient(120deg,#344046,#12191d)",
+text:"В журнале находится запись об Эвелин Кросс. Пациентка поступила сюда десять лет назад после несчастного случая.\n\nВ графе «контактное лицо» указано имя Марка Рида. В графе «сопровождающий» — Алекс Морган.\n\nТы не помнишь этого. Но подпись твоя.",
+choices:[
+["Найти архивные материалы","Нужно увидеть полную историю.",{evidence:"Запись о пациентке"},"archive"],
+["Позвонить Марку","Возможно, он наконец ответит.",{trust:1},"callMark"]
+]},
+callMark:{
+chapter:"ГЛАВА II",title:"Ответ",subtitle:"СЛИШКОМ ЗНАКОМЫЙ ГОЛОС",
+location:"КЛИНИКА",time:"04:09 AM",bg:"linear-gradient(120deg,#27343a,#0b1015)",
+text:"На этот раз звонок проходит. Ты слышишь дыхание, а затем голос Марка.\n\n«Алекс, если ты слышишь это, значит, они нашли тебя. Не доверяй Риду. И не открывай комнату девять, пока не вспомнишь, что сделал».\n\nСвязь обрывается.",
+choices:[
+["Открыть архив №9","Марк явно не хотел, чтобы ты туда шёл.",{mind:-2},"archive"],
+["Найти инспектора","Пора услышать его версию.",{rep:2},"interview"]
+]},
+archive:{
+chapter:"ГЛАВА III — ПАМЯТЬ",title:"Архив №9",subtitle:"ЗАПЕЧАТАННАЯ ПРАВДА",
+location:"ГОРОДСКОЙ АРХИВ",time:"04:38 AM",bg:"linear-gradient(120deg,#453c30,#1c1b19 60%,#090b0d)",
+text:"Архив пахнет пылью и старой бумагой. Ключ открывает металлическую комнату. На полках — записи, фотографии и магнитофонная кассета.\n\nНа коробке написано: «Ночь 14 октября. Не воспроизводить без согласия всех участников».\n\nВнутри лежит три документа. Один из них подписан твоей рукой.",
+choices:[
+["Прослушать кассету","Голос из прошлого может всё объяснить.",{evidence:"Кассета от 14 октября",mind:-5},"tape"],
+["Прочитать документы","Сначала факты, потом выводы.",{evidence:"Архивное дело №9",rep:2},"documents"],
+["Забрать всё и уйти","Ты чувствуешь, что за тобой наблюдают.",{evidence:"Архивные материалы"},"street"]
+]},
+interview:{
+chapter:"ГЛАВА III",title:"Разговор с Ридом",subtitle:"СТАРЫЙ ЗНАКОМЫЙ",
+location:"ПОЛИЦЕЙСКИЙ УЧАСТОК",time:"04:31 AM",bg:"linear-gradient(120deg,#31383d,#12171c)",
+text:"Инспектор сидит в пустом кабинете. На столе две чашки кофе. Он не удивлён твоему появлению.\n\n«Мы пытались защитить тебя, Алекс. Марк не смог жить с тем, что произошло. Эвелин — тоже».\n\nОн достаёт папку и кладёт её перед тобой.",
+choices:[
+["Попросить рассказать всё","Больше никаких полуправд.",{trust:3},"documents"],
+["Обвинить его во лжи","Ты не веришь ни одному слову.",{rep:2},"street"]
+]},
+tape:{
+chapter:"ГЛАВА III",title:"Голос на плёнке",subtitle:"14 ОКТЯБРЯ — 23:48",
+location:"АРХИВ №9",time:"04:47 AM",bg:"linear-gradient(120deg,#3c332d,#141414)",
+text:"Плёнка начинает шипеть. Сначала слышны голоса. Потом — твой собственный.\n\n«Мы не можем просто оставить её здесь».\n\nДругой голос отвечает: «Если расскажем правду, нас всех уничтожат».\n\nЗатем голос Марка: «Тогда хотя бы запомним, что мы сделали».\n\nПоследние секунды записи — тишина. Ты понимаешь, что это не чужая история.",
+choices:[
+["Дослушать запись до конца","Ты должен услышать всё.",{mind:-4,evidence:"Последние секунды записи"},"truth"],
+["Остановить кассету","Пока ты не готов.",{mind:3},"documents"]
+]},
+documents:{
+chapter:"ГЛАВА III",title:"Три подписи",subtitle:"ДОКУМЕНТЫ ИЗ ПРОШЛОГО",
+location:"АРХИВ №9",time:"05:02 AM",bg:"linear-gradient(120deg,#40372d,#171817)",
+text:"Документы рассказывают о несчастном случае в заброшенном корпусе клиники. Эвелин была там. Марк пытался вызвать помощь. Ты подписал заявление, в котором утверждал, что никого не видел.\n\nНо на последней странице есть ещё одна подпись. Инспектор Рид.\n\nОн помог скрыть случившееся. Однако неизвестно, кто первым предложил молчать.",
+choices:[
+["Найти Марка","Только он может рассказать свою часть.",{evidence:"Подпись Рида",trust:2},"street"],
+["Вернуться к кассете","Возможно, запись содержит ответ.",{mind:-2},"truth"],
+["Позвонить Риду и потребовать встречу","Время заканчивать эту историю.",{rep:2},"finalRoom"]
+]},
+street:{
+chapter:"ГЛАВА IV — ПЕРЕД РАССВЕТОМ",title:"Пустые улицы",subtitle:"ГОРОД ПРОСЫПАЕТСЯ",
+location:"ЦЕНТР ГОРОДА",time:"05:21 AM",bg:"linear-gradient(120deg,#43515b,#1d252d 60%,#11151b)",
+text:"Ты выходишь на улицу. Дождь почти закончился. На противоположной стороне стоит знакомая фигура.\n\nМарк выглядит старше, чем ты помнишь. Он не подходит ближе.\n\n«Ты наконец вспомнил», — говорит он. «Теперь решай, что делать с правдой».\n\nОн протягивает тебе маленький конверт.",
+choices:[
+["Взять конверт и выслушать Марка","Дай ему закончить.",{trust:3},"mark"],
+["Спросить, где Эвелин","Сейчас важнее всего узнать, что с ней.",{rep:2},"mark"],
+["Отказаться от разговора","Ты не готов снова доверять ему.",{mind:2},"finalRoom"]
+]},
+mark:{
+chapter:"ГЛАВА IV",title:"Марк Рид",subtitle:"ПОСЛЕДНИЙ СВИДЕТЕЛЬ",
+location:"ПУСТАЯ УЛИЦА",time:"05:29 AM",bg:"linear-gradient(120deg,#394750,#111820)",
+text:"«Эвелин выжила», — говорит Марк. «Но после той ночи её жизнь изменилась. Мы думали, что молчание защитит её. На самом деле мы защищали себя».\n\nВ конверте — адрес дома на окраине. Марк просит тебя приехать туда одному.\n\n«Тебе придётся решить, кому принадлежит эта история. Нам троим или только тебе?»",
+choices:[
+["Поехать к Эвелин","Она заслуживает услышать правду.",{trust:3},"finalRoom"],
+["Отдать конверт полиции","Пусть всё решается официально.",{rep:3},"policeEnd"],
+["Уничтожить конверт","Некоторые вещи уже невозможно исправить.",{mind:2},"quietEnd"]
+]},
+finalRoom:{
+chapter:"ГЛАВА V — РЕШЕНИЕ",title:"Комната девять",subtitle:"ПОСЛЕДНЯЯ ДВЕРЬ",
+location:"ДОМ ЭВЕЛИН",time:"05:58 AM",bg:"linear-gradient(120deg,#4a4140,#1b2023 55%,#090d11)",
+text:"Дом стоит на окраине города. За окном медленно светлеет небо.\n\nЭвелин открывает дверь. Она узнаёт тебя сразу.\n\n«Я ждала, когда вы перестанете прятаться за чужими решениями», — говорит она.\n\nНа столе лежат три фотографии. На первой вы все трое смеётесь. На второй — пустой коридор клиники. На третьей — документ с твоей подписью.\n\nОна спрашивает только одно: «Ты готов рассказать правду?»",
+choices:[
+["Рассказать всё публично","Ни один из вас больше не будет скрываться.",{rep:5,trust:3},"truthEnd"],
+["Попросить прощения и оставить решение ей","Ты не имеешь права решать за неё.",{trust:5,mind:3},"forgiveEnd"],
+["Сохранить тайну","Ты не готов разрушить всё, что осталось.",{rep:-5,mind:4},"quietEnd"]
+]},
+policeEnd:{
+chapter:"ФИНАЛ",title:"Официальное дело",subtitle:"ПРАВДА В ПРОТОКОЛЕ",
+location:"ПОЛИЦЕЙСКИЙ УЧАСТОК",time:"06:17 AM",bg:"linear-gradient(120deg,#39454b,#121a21)",
+text:"Ты передаёшь документы полиции. Рид больше не может отрицать своё участие. Дело открывают заново.\n\nМарк даёт показания. Эвелин соглашается подтвердить детали. Это не возвращает потерянные годы, но впервые никто не пытается спрятать прошлое.\n\nНа рассвете ты выходишь из участка. Телефон молчит.",
+ending:"ОТКРЫТОЕ ДЕЛО",
+endText:"Ты выбрал закон. Правда стала достоянием общественности, но не все готовы простить тебя."
+},
+truthEnd:{
+chapter:"ФИНАЛ",title:"Последняя правда",subtitle:"НИЧЕГО НЕ ОСТАЛОСЬ СКРЫВАТЬ",
+location:"ДОМ ЭВЕЛИН",time:"06:24 AM",bg:"linear-gradient(120deg,#55483d,#222329 55%,#10141a)",
+text:"Ты рассказываешь всё. О своём страхе, о лжи, о том, как легко было позволить другим решить за тебя.\n\nЭвелин долго молчит. Потом кивает. Марк стоит у окна. Впервые за десять лет никто не отворачивается.\n\nСнаружи начинает светать. История не закончилась счастливо. Но она наконец закончилась честно.",
+ending:"ПРАВДА",
+endText:"Ты раскрыл дело и принял ответственность. Иногда справедливость начинается с признания собственной вины."
+},
+forgiveEnd:{
+chapter:"ФИНАЛ",title:"Тишина после бури",subtitle:"ПРАВО НА ПРОЩЕНИЕ",
+location:"ДОМ ЭВЕЛИН",time:"06:31 AM",bg:"linear-gradient(120deg,#4c5048,#1d2524 60%,#0d1213)",
+text:"Ты не оправдываешься. Не просишь забыть. Просто рассказываешь всё и оставляешь Эвелин право решить, что будет дальше.\n\nОна не прощает тебя сразу. Возможно, никогда не простит. Но впервые за много лет вы говорите без лжи.\n\nМарк уходит первым. Ты остаёшься у двери, понимая, что некоторые последствия нельзя отменить.",
+ending:"НЕПОЛНОЕ ПРОЩЕНИЕ",
+endText:"Ты не получил лёгкого искупления. Но впервые позволил другому человеку самому выбрать свою судьбу."
+},
+quietEnd:{
+chapter:"ФИНАЛ",title:"Ничего не было",subtitle:"ТАЙНА ОСТАЁТСЯ ЖИВОЙ",
+location:"НЕИЗВЕСТНО",time:"06:42 AM",bg:"linear-gradient(120deg,#222a31,#090c10)",
+text:"Ты уходишь, не сказав больше ни слова. Документы остаются в конверте. Дождь заканчивается, но город не становится светлее.\n\nЧерез несколько дней дело закрывают. В отчёте написано: «Марк Рид найден. Угрозы нет».\n\nНо ночью тебе снова звонят. На этот раз номер не скрыт.\n\nНа экране появляется имя: Эвелин.",
+ending:"ЗАКРЫТАЯ ТАЙНА",
+endText:"Ты сохранил привычную жизнь. Но прошлое не исчезло. Оно просто научилось ждать."
+}
+};
 
-const TILE=48;
-const maps=[
-[
-"####################",
-"#..................#",
-"#..D....T.....C....#",
-"#..................#",
-"#....####..........#",
-"#..................#",
-"#..C...........D...#",
-"#..................#",
-"#.....T............#",
-"#..................#",
-"#..................#",
-"#..............C...#",
-"#..................#",
-"####################"
-],
-[
-"####################",
-"#....C.............#",
-"#..................#",
-"#..####......T.....#",
-"#..#..#............#",
-"#..#..#......C.....#",
-"#..####............#",
-"#..................#",
-"#.........D........#",
-"#..................#",
-"#...T..............#",
-"#..................#",
-"#..................#",
-"####################"
-],
-[
-"####################",
-"#.....T............#",
-"#..................#",
-"#..####............#",
-"#..#..#......C.....#",
-"#..#..#............#",
-"#..####............#",
-"#..................#",
-"#.........C........#",
-"#..................#",
-"#......D...........#",
-"#..................#",
-"#..................#",
-"####################"
-],
-[
-"####################",
-"#..................#",
-"#..T...............#",
-"#..................#",
-"#.............C....#",
-"#..................#",
-"#....D.............#",
-"#..................#",
-"#.........T........#",
-"#..................#",
-"#..................#",
-"#..................#",
-"#..................#",
-"####################"
-]
-];
-const roomNames=['КВАРТИРА № 17','ПОЛИЦЕЙСКИЙ УЧАСТОК','СТАРЫЙ ПОДВАЛ','ЗАБРОШЕННАЯ УЛИЦА'];
-const clueData=[
-[
-['ПИСЬМО','«Я знаю, что они следят за мной. Вчера снова слышал шаги в коридоре. Если со мной что-то случится, ищите человека с красным зонтом.»'],
-['ФОТОГРАФИЯ','На фотографии изображены двое людей. Лицо второго человека аккуратно вырезано ножом.'],
-['ДИКТОФОН','Запись содержит шум дождя и фразу: «Он уже внутри». Затем слышится три удара.']
-],
-[
-['ДОСЬЕ','В деле указано, что журналист исчез в 02:13. Последний свидетель — сотрудник полиции.'],
-['КЛЮЧ','На бирке написано: «Подвал. Не открывать одному».']
-],
-[
-['ЖУРНАЛ','Последняя запись: «Комната 04. Он не человек. Мы ошиблись».'],
-['КАССЕТА','На записи голос шепчет: «Я стою за твоей спиной».']
-],
-[
-['ЗАПИСКА','«Если ты нашёл это место, значит, ты уже видел его. Не возвращайся в дом».'],
-['ФИНАЛЬНЫЙ КОНВЕРТ','Внутри фотография главного героя. На обороте написано: «Следующий — ты».']
-]
-];
+let state = {
+scene:"start",mind:75,trust:40,rep:50,evidence:[],log:[],history:[]
+};
+let typingTimer=null;
+let typing=false;
 
-let room=0,player={x:2.5*TILE,y:2.5*TILE,angle:0,speed:0,frame:0},keys={},running=false,paused=true,flash=true,elapsed=0,last=0,clues=[],found=new Set(),near=null,toastTime=0,dialogOpen=false,monster=0,monsterCooldown=0;
-let sound=null;
-
-const wallCache={};
-function rand(n){return Math.abs(Math.sin(n*127.1)*43758.5453)%1;}
-function tileAt(r,x,y){
- const m=maps[r],tx=Math.floor(x/TILE),ty=Math.floor(y/TILE);
- return m[ty]?.[tx]||'#';
+function startGame(){
+  document.getElementById("intro").classList.add("hidden");
+  if(state.scene==="start" && !state.history.length) render();
 }
-function blocked(x,y){
- return ['#','D'].includes(tileAt(room,x,y));
-}
-function openDoor(){
- const nx=Math.round(player.x/TILE),ny=Math.round(player.y/TILE);
- let foundDoor=false;
- for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){
-  if(tileAt(room,(nx+x)*TILE,(ny+y)*TILE)==='D')foundDoor=true;
- }
- if(!foundDoor)return false;
- if(room<3){room++;player.x=2.5*TILE;player.y=2.5*TILE;player.angle=0;showToast(roomNames[room]);}
- else finish();
- return true;
-}
-function showToast(t){
- $('toast').textContent=t;$('toast').style.opacity=1;toastTime=2.5;
-}
-function showDialog(title,text){
- $('dialogTitle').textContent=title;$('dialogText').textContent=text;
- $('dialog').style.display='flex';dialogOpen=true;paused=true;
-}
-function closeDialog(){
- $('dialog').style.display='none';dialogOpen=false;paused=false;
-}
-function loadSave(){
- try{const s=JSON.parse(localStorage.getItem('darkcase2d')||'{}');found=new Set(s.found||[]);}catch(e){}
-}
-function save(){
- localStorage.setItem('darkcase2d',JSON.stringify({found:[...found],room}));
-}
-function renderInventory(){
- $('inventory').innerHTML='';
- clueData.forEach((arr,r)=>arr.forEach((c,i)=>{
-  const id=r+'-'+i,got=found.has(id);
-  const el=document.createElement('div');el.className='item';
-  el.innerHTML='<h3>'+ (got?'● '+c[0]:'???')+'</h3><p>'+(got?c[1]:'Материал ещё не обнаружен.')+'</p>';
-  $('inventory').appendChild(el);
- }));
- $('task').textContent='Найдено улик: '+found.size+'/8';
-}
-function collect(id){
- if(found.has(id))return;
- found.add(id);save();renderInventory();
- const [title,text]=clueData[room][Number(id.split('-')[1])];
- showToast('УЛИКА ДОБАВЛЕНА');
- showDialog(title,text);
-}
-function finish(){
- if(found.size<8){showToast('СОБЕРИ ВСЕ УЛИКИ');return;}
- $('ending').style.display='flex';paused=true;
-}
-function interact(){
- if(!near)return;
- if(near.type==='clue')collect(near.id);
- else if(near.type==='door')openDoor();
- else if(near.type==='terminal'){
-  if(found.size>=3)showDialog('КОМПЬЮТЕР','Доступ разрешён. В архиве обнаружен файл: LAST_WITNESS.mp4');
-  else showToast('НУЖНО БОЛЬШЕ УЛИК');
- }
-}
-function getObjects(){
- const arr=[],m=maps[room];
- m.forEach((row,y)=>[...row].forEach((ch,x)=>{
-  if(ch==='C'||ch==='T'||ch==='D'){
-   let type=ch==='D'?'door':ch==='C'?'clue':'terminal';
-   const idx=m.slice(0,y).join('').length+row.slice(0,x).split('C').length-1;
-   let id='';
-   if(type==='clue'){
-    const all=[];m.forEach((rr,yy)=>[...rr].forEach((cc,xx)=>{if(cc==='C')all.push({x:xx,y:yy});}));
-    const n=all.findIndex(p=>p.x===x&&p.y===y);
-    id=room+'-'+n;
-   }
-   arr.push({x:(x+.5)*TILE,y:(y+.5)*TILE,type,id});
-  }
- }));
- return arr;
-}
-let objects=[];
-function resetObjects(){objects=getObjects();}
-resetObjects();
-
-function ray(angle){
- const step=3,max=850;
- for(let d=0;d<max;d+=step){
-  const x=player.x+Math.cos(angle)*d,y=player.y+Math.sin(angle)*d;
-  const ch=tileAt(room,x,y);
-  if(ch==='#')return {d,x,y,type:'wall',ch};
-  if(ch==='D')return {d,x,y,type:'door',ch};
- }
- return {d:max,x:0,y:0,type:'wall'};
-}
-function renderWorld(){
- const horizon=H*.51;
- const sky=ctx.createLinearGradient(0,0,0,horizon);
- sky.addColorStop(0,'#080d12');sky.addColorStop(1,'#22292b');
- ctx.fillStyle=sky;ctx.fillRect(0,0,W,horizon);
- const floor=ctx.createLinearGradient(0,horizon,0,H);
- floor.addColorStop(0,'#252322');floor.addColorStop(1,'#080909');
- ctx.fillStyle=floor;ctx.fillRect(0,horizon,W,H-horizon);
- const rays=480,fov=Math.PI/2.8;
- const zbuf=[];
- for(let i=0;i<rays;i++){
-  const angle=player.angle+(i/rays-.5)*fov;
-  const hit=ray(angle),correct=hit.d*Math.cos(angle-player.angle);
-  zbuf[i]=correct;
-  const height=Math.min(H, TILE*H/Math.max(1,correct));
-  const shade=Math.max(.12,1-correct/540);
-  let base=hit.type==='door'?[90,42,36]:[70,75,73];
-  const variation=rand(Math.floor(hit.x/12)+Math.floor(hit.y/12)*90);
-  const c=base.map(v=>Math.floor(v*shade*(.8+variation*.25)));
-  ctx.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;
-  const x=i*W/rays;
-  ctx.fillRect(x,horizon-height/2,W/rays+1,height);
-  if((Math.floor(hit.x/ TILE)%4===0)&&correct<420){
-   ctx.fillStyle=`rgba(0,0,0,${.08*shade})`;
-   ctx.fillRect(x,horizon-height/2,1,height);
-  }
-  ctx.fillStyle=`rgba(0,0,0,${Math.min(.8,correct/700)})`;
-  ctx.fillRect(x,horizon-height/2,W/rays+1,height);
- }
- drawObjects(zbuf,fov);
- drawLighting();
-}
-function drawObjects(zbuf,fov){
- const visible=objects.map(o=>{
-  const dx=o.x-player.x,dy=o.y-player.y;
-  const dist=Math.hypot(dx,dy);
-  let a=Math.atan2(dy,dx)-player.angle;
-  while(a>Math.PI)a-=Math.PI*2;
-  while(a<-Math.PI)a+=Math.PI*2;
-  return {...o,dist,a};
- }).filter(o=>Math.abs(o.a)<fov/2+.25).sort((a,b)=>b.dist-a.dist);
- visible.forEach(o=>{
-  const sx=(.5+o.a/fov)*W;
-  const idx=Math.max(0,Math.min(zbuf.length-1,Math.floor(sx/W*480)));
-  if(o.dist>zbuf[idx]+20)return;
-  const size=Math.min(180,48000/o.dist);
-  const sy=H*.51;
-  if(o.type==='clue'){
-   ctx.fillStyle='#b6a37d';ctx.fillRect(sx-size*.12,sy+size*.1,size*.25,size*.08);
-   ctx.fillStyle='#e0c99b';ctx.fillRect(sx-size*.1,sy+size*.11,size*.2,size*.012);
-   ctx.fillStyle='#e4c99a';ctx.beginPath();ctx.arc(sx,sy+size*.07,size*.05,0,Math.PI*2);ctx.fill();
-  }else if(o.type==='terminal'){
-   ctx.fillStyle='#161c20';ctx.fillRect(sx-size*.2,sy-size*.18,size*.4,size*.32);
-   ctx.fillStyle='#7c9f92';ctx.fillRect(sx-size*.16,sy-size*.14,size*.32,size*.22);
-   ctx.fillStyle='#0a1714';ctx.fillRect(sx-size*.13,sy-size*.1,size*.26,size*.14);
-  }else{
-   ctx.fillStyle='#6c392a';ctx.fillRect(sx-size*.25,sy-size*.55,size*.5,size*1.1);
-   ctx.fillStyle='#211b18';ctx.fillRect(sx-size*.21,sy-size*.51,size*.42,size*1.02);
-   ctx.fillStyle='#a48c68';ctx.fillRect(sx+size*.14,sy-size*.04,size*.035,size*.035);
-  }
- });
-}
-function drawLighting(){
- const flicker=flash?1:0;
- const gradient=ctx.createRadialGradient(W/2,H*.51,20,W/2,H*.51,flash?330:100);
- gradient.addColorStop(0,'rgba(0,0,0,0)');
- gradient.addColorStop(.5,'rgba(0,0,0,.12)');
- gradient.addColorStop(1,'rgba(0,0,0,.92)');
- ctx.fillStyle=gradient;ctx.fillRect(0,0,W,H);
- if(flicker){
-  const cone=ctx.createRadialGradient(W/2,H*.5,5,W/2,H*.5,280);
-  cone.addColorStop(0,'rgba(210,218,203,.12)');
-  cone.addColorStop(1,'rgba(210,218,203,0)');
-  ctx.fillStyle=cone;ctx.fillRect(0,0,W,H);
- }
- const vignette=ctx.createRadialGradient(W/2,H/2,180,W/2,H/2,650);
- vignette.addColorStop(0,'transparent');vignette.addColorStop(1,'rgba(0,0,0,.65)');
- ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
-}
-function drawAtmosphere(dt){
- // Dust, subtle camera breathing and film grain
- for(let i=0;i<20;i++){
-  const x=rand(i+Math.floor(elapsed*4))*W,y=rand(i+90+Math.floor(elapsed*2))*H;
-  ctx.fillStyle='rgba(210,200,170,.12)';ctx.fillRect(x,y,1.5,1.5);
- }
- if(Math.random()<.03){
-  ctx.fillStyle='rgba(180,30,30,.025)';ctx.fillRect(0,0,W,H);
- }
-}
-function render(){
- ctx.save();ctx.scale(W/canvas.width*canvas.width/ W,1);
- renderWorld();drawAtmosphere();
- ctx.restore();
-}
-function move(dt){
- const sprint=keys.ShiftLeft||keys.ShiftRight;
- let speed=sprint?135:85;
- if(keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD){
-  const dir=(keys.KeyW?1:0)-(keys.KeyS?1:0);
-  const side=(keys.KeyD?1:0)-(keys.KeyA?1:0);
-  const dx=(Math.cos(player.angle)*dir+Math.cos(player.angle+Math.PI/2)*side);
-  const dy=(Math.sin(player.angle)*dir+Math.sin(player.angle+Math.PI/2)*side);
-  const len=Math.hypot(dx,dy)||1;
-  const nx=player.x+dx/len*speed*dt,ny=player.y+dy/len*speed*dt;
-  if(!blocked(nx+Math.cos(player.angle)*9,player.y))player.x=nx;
-  if(!blocked(player.x,ny+Math.sin(player.angle)*9))player.y=ny;
-  player.frame+=dt*(sprint?13:8);
- }
-}
-function findNear(){
- near=null;let best=65;
- objects.forEach(o=>{
-  const d=Math.hypot(o.x-player.x,o.y-player.y);
-  let a=Math.atan2(o.y-player.y,o.x-player.x)-player.angle;
-  while(a>Math.PI)a-=Math.PI*2;
-  while(a<-Math.PI)a+=Math.PI*2;
-  if(d<best&&Math.abs(a)<.65){best=d;near=o;}
- });
- $('prompt').style.display=near?'block':'none';
- if(near)$('prompt').textContent='[ E ] '+(near.type==='clue'?'ОСМОТРЕТЬ УЛИКУ':near.type==='door'?'ОТКРЫТЬ ДВЕРЬ':'ИЗУЧИТЬ КОМПЬЮТЕР');
-}
-function update(dt){
- elapsed+=dt;
- if(toastTime>0){toastTime-=dt;if(toastTime<=0)$('toast').style.opacity=0;}
- if(monsterCooldown>0)monsterCooldown-=dt;
- move(dt);findNear();
- $('bottom').textContent='REC ● '+new Date(elapsed*1000).toISOString().slice(11,19);
- if(elapsed>50&&monsterCooldown<=0){monster=1;monsterCooldown=60;showToast('ТЫ СЛЫШИШЬ ШАГИ...');}
-}
-function loop(t){
- const dt=Math.min(.05,(t-last)/1000||0);last=t;
- if(running&&!paused&&!dialogOpen)update(dt);
- render();
- requestAnimationFrame(loop);
-}
-function start(){
- $('menu').style.display='none';$('ui').style.display='block';
- running=true;paused=false;last=performance.now();
- if(!sound){
+function loadGame(){
   try{
-   const Audio=window.AudioContext||window.webkitAudioContext;
-   sound=new Audio();
-   const ctxA=new Audio(),osc=ctxA.createOscillator(),gain=ctxA.createGain();
-   osc.type='sine';osc.frequency.value=49;gain.gain.value=.012;
-   osc.connect(gain);gain.connect(ctxA.destination);osc.start();
-   sound={ctx:ctxA,osc,gain};
-  }catch(e){}
- }
+    const saved=localStorage.getItem("darkcase-save");
+    if(!saved){notify("Сохранение не найдено");return}
+    state=JSON.parse(saved);
+    document.getElementById("intro").classList.add("hidden");
+    render();
+    notify("Сохранение загружено");
+  }catch(e){notify("Не удалось загрузить сохранение")}
 }
-$('start').onclick=start;
-$('dialogClose').onclick=closeDialog;
-$('closePanel').onclick=()=>{$('panel').style.display='none';paused=false;};
-$('resume').onclick=()=>{$('pause').style.display='none';paused=false;};
-addEventListener('keydown',e=>{
- keys[e.code]=true;
- if(e.repeat)return;
- if(e.code==='KeyE'&&!paused&&!dialogOpen)interact();
- if(e.code==='KeyF'&&running){flash=!flash;showToast(flash?'ФОНАРИК ВКЛЮЧЁН':'ФОНАРИК ВЫКЛЮЧЕН');}
- if(e.code==='KeyJ'&&running&&!dialogOpen){
-  paused=true;$('panel').style.display='block';renderInventory();
- }
- if(e.code==='Escape'&&running&&!dialogOpen&&$('panel').style.display==='none'){
-  paused=!paused;$('pause').style.display=paused?'flex':'none';
- }
-});
-addEventListener('keyup',e=>keys[e.code]=false);
-addEventListener('mousemove',e=>{
- if(!running||paused)return;
- player.angle+=e.movementX*.0025;
-});
-canvas.addEventListener('click',()=>{});
-loadSave();renderInventory();requestAnimationFrame(loop);
-})();
+function saveGame(){
+  localStorage.setItem("darkcase-save",JSON.stringify(state));
+  notify("Игра сохранена");
+}
+function restartGame(){
+  if(!confirm("Начать расследование заново? Текущий прогресс будет потерян."))return;
+  state={scene:"start",mind:75,trust:40,rep:50,evidence:[],log:[],history:[]};
+  localStorage.removeItem("darkcase-save");
+  document.getElementById("ending").classList.add("hidden");
+  document.getElementById("choices").classList.remove("hidden");
+  render();
+  notify("Новое расследование начато");
+}
+function clamp(n){return Math.max(0,Math.min(100,n))}
+function render(){
+  clearInterval(typingTimer);
+  typing=false;
+  const s=scenes[state.scene];
+  if(!s)return;
+  document.getElementById("chapter").textContent=s.chapter;
+  document.getElementById("sceneTitle").textContent=s.title;
+  document.getElementById("sceneSubtitle").textContent=s.subtitle;
+  document.getElementById("location").textContent="МЕСТО: "+s.location;
+  document.getElementById("time").textContent=s.time;
+  document.getElementById("scene").style.setProperty("--scene",s.bg);
+  document.getElementById("story").textContent="";
+  document.getElementById("choices").innerHTML="";
+  document.getElementById("ending").classList.add("hidden");
+  document.getElementById("choices").classList.remove("hidden");
+  updatePanel();
+  typeText(s.text);
+  if(s.ending){
+    document.getElementById("choices").classList.add("hidden");
+    const end=document.getElementById("ending");
+    end.classList.remove("hidden");
+    end.innerHTML="<h2>"+s.ending+"</h2><p>"+s.endText+"</p><button class='continue' onclick='restartGame()'>НОВОЕ РАССЛЕДОВАНИЕ</button>";
+  }
+  saveGame();
+}
+function typeText(text){
+  const el=document.getElementById("story");
+  let i=0;typing=true;
+  const speed=13;
+  typingTimer=setInterval(()=>{
+    el.textContent+=text.charAt(i++);
+    if(i>=text.length){
+      clearInterval(typingTimer);typing=false;showChoices();
+    }
+  },speed);
+}
+function showChoices(){
+  const s=scenes[state.scene];
+  if(!s.choices)return;
+  const container=document.getElementById("choices");
+  container.innerHTML="";
+  s.choices.forEach((c,i)=>{
+    const btn=document.createElement("button");
+    btn.className="choice";
+    const num=document.createElement("span");
+    num.className="num";
+    num.textContent=String(i+1).padStart(2,"0");
+    const body=document.createElement("span");
+    body.textContent=c[0];
+    if(c[1]){
+      const small=document.createElement("small");
+      small.textContent=c[1];
+      body.appendChild(small);
+    }
+    btn.appendChild(num);btn.appendChild(body);
+    btn.onclick=()=>choose(c);
+    container.appendChild(btn);
+  });
+}
+function choose(c){
+  if(typing){
+    clearInterval(typingTimer);typing=false;
+    document.getElementById("story").textContent=scenes[state.scene].text;
+    showChoices();return;
+  }
+  const effect=c[2]||{};
+  ["mind","trust","rep"].forEach(k=>{
+    if(effect[k])state[k]=clamp(state[k]+effect[k]);
+  });
+  if(effect.evidence && !state.evidence.includes(effect.evidence)){
+    state.evidence.push(effect.evidence);
+    notify("Новая улика: "+effect.evidence);
+  }
+  state.log.unshift(scenes[state.scene].title+" — "+c[0]);
+  state.log=state.log.slice(0,12);
+  state.history.push(state.scene);
+  state.scene=c[3];
+  render();
+}
+function updatePanel(){
+  ["mind","trust","rep"].forEach(k=>{
+    document.getElementById(k+"Val").textContent=state[k];
+    document.getElementById(k+"Bar").style.width=state[k]+"%";
+  });
+  const list=document.getElementById("evidenceList");
+  list.innerHTML="";
+  if(!state.evidence.length){
+    list.className="empty";list.textContent="Пока ничего не найдено.";
+  }else{
+    list.className="";
+    state.evidence.forEach(e=>{
+      const div=document.createElement("div");div.className="evidence";
+      div.textContent=e;list.appendChild(div);
+    });
+  }
+  document.getElementById("log").innerHTML=state.log.length?
+    state.log.map(x=>"— "+escapeHtml(x)).join("<br>"):
+    "Расследование ещё не началось.";
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function showJournal(){
+  const lines=state.log.length?state.log.join("\n"):"Записей пока нет.";
+  const evidence=state.evidence.length?state.evidence.join("\n"):"Улик пока нет.";
+  alert("ЖУРНАЛ РАССЛЕДОВАНИЯ\n\nПОСЛЕДНИЕ СОБЫТИЯ:\n"+lines+"\n\nСОБРАННЫЕ УЛИКИ:\n"+evidence);
+}
+function notify(msg){
+  const el=document.getElementById("toast");
+  el.textContent=msg;el.classList.add("show");
+  setTimeout(()=>el.classList.remove("show"),2200);
+}
+render();
 </script>
 </body>
 </html>
